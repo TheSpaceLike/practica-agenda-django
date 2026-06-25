@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<div class="card mx-auto" style="max-width: 960px;">
+    <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data" id="contacto-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">
+                        {{ field.label }}{% if field.field.required %}*{% endif %}
+                    </label>
+                    <div class="input-group">
+                        {{ field }}
+                    </div>
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+        </form>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end gap-2 bg-light">
+        <div>
+            <a href="{% url 'contactos_lista' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+            <button type="submit" form="contacto-form" class="btn btn-primary">
+                Crear contacto
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

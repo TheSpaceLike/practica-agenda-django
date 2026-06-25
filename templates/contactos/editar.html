@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block contenido %}
+
+<div class="card mx-auto" style="max-width: 960px;">
+    <div class="card-body p-4">
+        <ul class="nav nav-tabs mb-4">
+            <li class="nav-item">
+                <a class="nav-link {% if tab == 'contacto' %}active{% endif %}"
+                   href="?tab=contacto">Contacto</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if tab == 'direccion' %}active{% endif %}"
+                   href="?tab=direccion">Dirección</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if tab == 'telefonos' %}active{% endif %}"
+                   href="?tab=telefonos">Teléfonos</a>
+            </li>
+        </ul>
+        {% if tab == 'contacto' %}
+        <form method="post" enctype="multipart/form-data" id="contacto-form">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar_contacto">
+            {% for field in contacto_form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">
+                    {{ field.label }}{% if field.field.required %}*{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-danger small mt-1">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </form>
+        {% endif %}
+        {% if tab == 'direccion' %}
+        <form method="post" id="contacto-form">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar_direccion">
+            {% for field in direccion_form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">
+                    {{ field.label }}{% if field.field.required %}*{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-danger small mt-1">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </form>
+        {% endif %}
+
+        {% if tab == 'telefonos' %}
+
+        <form method="post" id="contacto-form">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar_telefonos">
+
+            <div class="d-flex justify-content-end mb-3">
+                {% if not agregar %}
+                    <a href="?tab=telefonos&agregar=1" class="btn btn-primary">
+                        Agregar teléfono
+                    </a>
+                {% else %}
+                    <a class="btn btn-primary disabled text-white" aria-disabled="true">
+                        Agregar teléfono
+                    </a>
+                {% endif %}
+            </div>
+
+            {% for telefono in telefonos %}
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col">
+                    <label class="form-label">Tipo*</label>
+                    <select name="tipo_{{ telefono.id }}" class="form-select">
+                        {% for valor, etiqueta in telefono_form.tipo.field.choices %}
+                            <option value="{{ valor }}"
+                                {% if valor == telefono.tipo %}selected{% endif %}>
+                                {{ etiqueta }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col">
+                    <label class="form-label">Alias*</label>
+                    <input type="text" name="alias_{{ telefono.id }}"
+                           class="form-control" value="{{ telefono.alias }}">
+                </div>
+                <div class="col">
+                    <label class="form-label">Numero*</label>
+                    <input type="text" name="numero_{{ telefono.id }}"
+                           class="form-control" value="{{ telefono.numero }}">
+                </div>
+                <div class="col-auto d-flex align-items-end">
+                    <a href="{% url 'telefono_eliminar' contacto.id telefono.id %}"
+                       class="btn btn-warning">
+                        Eliminar
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if agregar %}
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col">
+                    <label class="form-label">Tipo*</label>
+                    {{ telefono_form.tipo }}
+                </div>
+                <div class="col">
+                    <label class="form-label">Alias*</label>
+                    {{ telefono_form.alias }}
+                </div>
+                <div class="col">
+                    <label class="form-label">Numero*</label>
+                    {{ telefono_form.numero }}
+                </div>
+                <div class="col-auto d-flex align-items-end">
+                    <a href="?tab=telefonos" class="btn btn-warning">
+                        Cancelar
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    <div class="card-footer d-flex justify-content-end gap-2 bg-light">
+        <div>
+            <a href="{% url 'contactos_lista' %}" class="btn btn-secondary">
+                Regresar
+            </a>
+            <button type="submit" form="contacto-form" class="btn btn-primary">
+                {% if tab == 'telefonos' %}
+                    Actualizar teléfonos
+                {% elif tab == 'direccion' %}
+                    Actualizar direccion
+                {% else %}
+                    Actualizar contacto
+                {% endif %}
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
